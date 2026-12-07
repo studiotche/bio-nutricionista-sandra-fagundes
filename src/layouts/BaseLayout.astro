@@ -1,0 +1,62 @@
+---
+import "../styles/global.css";
+import { site } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = site.seo.title, description = site.seo.description } = Astro.props;
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL, "").replace(/^\//, "");
+const canonical = new URL(path, site.seo.url);
+const preview = import.meta.env.PUBLIC_SITE_PREVIEW === "true";
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const asset = (path: string) => `${base}${path.replace(/^\//, "")}`;
+const ogImage = new URL(site.seo.ogImage.replace(/^\//, ""), site.seo.url);
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/webp" href={asset(site.assets.favicon)} />
+    <link rel="shortcut icon" href={asset(site.assets.favicon)} />
+    <link rel="apple-touch-icon" href={asset(site.assets.favicon)} />
+    <link
+      rel="preload"
+      href={asset("/fonts/dm-sans.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={asset("/fonts/newsreader.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta name="theme-color" content="#3F4A2B" />
+    <meta name="robots" content={preview ? "noindex,nofollow" : "index,follow"} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

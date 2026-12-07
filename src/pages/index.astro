@@ -1,0 +1,447 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { faqs, links, locations, site, specialties, whatsappUrl } from "../data/site";
+
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const asset = (path: string) => `${base}${path.replace(/^\//, "")}`;
+
+const hasPhoto = Boolean(site.assets.hero);
+const bioLinks = links.filter((link) => link.href);
+const location = locations[0];
+
+// Ícones dos botões (traço, herdam a cor do texto).
+const icons: Record<string, string> = {
+  whatsapp:
+    '<path fill="currentColor" stroke="none" d="M12 2.2a9.8 9.8 0 0 0-8.47 14.74L2.2 21.8l5.02-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.8a8 8 0 0 1-4.08-1.12l-.29-.17-2.98.77.8-2.9-.19-.3A8 8 0 1 1 12 20Zm4.38-5.94c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1-.37-1.9-1.18-.7-.62-1.18-1.39-1.32-1.63-.14-.24-.01-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.1.16 1.51.1.46-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/>',
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/>',
+  instagram:
+    '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/>',
+  google:
+    '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1L3.2 9.6l6.1-.8Z"/>',
+  facebook:
+    '<path d="M14.5 21v-7.5h2.6l.4-3.200h-3V8.400c0-.9.3-1.600 1.600-1.600h1.600V4a19 19 0 0 0-2.300-.1c-2.400 0-3.900 1.400-3.900 4.100v2.300H8.900v3.200h2.600V21"/>',
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${site.seo.url}#person`,
+      name: site.name,
+      jobTitle: site.fullRole,
+      ...(site.crn ? { hasCredential: site.crn } : {}),
+      url: site.seo.url,
+      image: `${site.seo.url.replace(/\/$/, "")}${site.seo.ogImage}`,
+      telephone: `+${site.phoneLink}`,
+      ...(site.email ? { email: site.email } : {}),
+      sameAs: [site.googleProfile, site.instagram, site.facebook, site.doctoralia].filter(Boolean),
+      areaServed: [site.city],
+      worksFor: { "@id": `${site.seo.url}#dietitian` },
+    },
+    {
+      "@type": "Dietitian",
+      "@id": `${site.seo.url}#dietitian`,
+      name: `${site.name} ${site.clinic}`,
+      image: `${site.seo.url.replace(/\/$/, "")}${site.seo.ogImage}`,
+      url: site.seo.url,
+      telephone: `+${site.phoneLink}`,
+      medicalSpecialty: "Nutrition",
+      ...(site.email ? { email: site.email } : {}),
+      sameAs: [site.instagram, site.googleProfile, site.facebook, site.doctoralia].filter(Boolean),
+      areaServed: [site.city],
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: site.streetAddress,
+        addressLocality: site.city,
+        addressRegion: site.state,
+        postalCode: site.postalCode,
+        addressCountry: "BR",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: site.geo.latitude,
+        longitude: site.geo.longitude,
+      },
+      hasMap: site.mapsUrl,
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${site.seo.url}#faq`,
+      mainEntity: faqs.map(([question, answer]) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    {
+      hasPhoto && (
+        <link rel="preload" as="image" href={asset(site.assets.hero)} fetchpriority="high" />
+      )
+    }
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+
+  <!-- Folha usada na decoração (referenciada com <use>). -->
+  <svg class="sprite" aria-hidden="true" width="0" height="0">
+    <symbol id="leaf" viewBox="0 0 120 80">
+      <path
+        d="M4 62C10 22 52 2 116 8c-6 44-42 72-98 62-5-1-10-3-14-8Z"
+        fill="currentColor"></path>
+      <path
+        d="M8 60c26-18 58-34 100-48"
+        fill="none"
+        stroke="rgba(255,255,255,.35)"
+        stroke-width="1.6"
+        stroke-linecap="round"></path>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#links">Ir para os links</a>
+
+  <main class="bio" id="conteudo">
+    <header class={`bio-hero ${hasPhoto ? "has-photo" : "has-monogram"}`}>
+      <svg class="leaf leaf-a" aria-hidden="true"><use href="#leaf"></use></svg>
+      <svg class="leaf leaf-b" aria-hidden="true"><use href="#leaf"></use></svg>
+      {
+        hasPhoto ? (
+          <div class="bio-photo">
+            <img
+              src={asset(site.assets.hero)}
+              alt={site.alts.hero}
+              width="480"
+              height="600"
+              fetchpriority="high"
+            />
+          </div>
+        ) : (
+          <div class="bio-monogram" aria-hidden="true">
+            <span>{site.about.monogram}</span>
+          </div>
+        )
+      }
+      <div class="bio-identity">
+        <h1 class="bio-name">
+          {site.nameLines.map((line) => <span>{line}</span>)}
+        </h1>
+        <p class="bio-role">
+          {[site.role, site.crn || site.clinic].filter(Boolean).join(" · ")}
+        </p>
+        <p class="bio-tagline">{site.hero.tagline}</p>
+        <a
+          class="google-rating"
+          href={site.googleProfile}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Avaliação ${site.googleRating.score} de 5 no Google`}
+        >
+          <svg class="google-g" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+            ></path>
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+            ></path>
+            <path
+              fill="#FBBC05"
+              d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+            ></path>
+            <path
+              fill="#EA4335"
+              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"
+            ></path>
+          </svg>
+          <strong>{site.googleRating.score}</strong>
+          <span class="google-stars" aria-hidden="true">
+            {
+              [0, 1, 2, 3, 4].map(() => (
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                </svg>
+              ))
+            }
+          </span>
+          <small>no Google</small>
+        </a>
+      </div>
+    </header>
+
+    <nav class="bio-links" id="links" aria-label="Links principais">
+      {
+        bioLinks.map((link) => (
+          <a
+            class={`bio-link ${link.primary ? "bio-link-primary" : ""}`}
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span class="bio-link-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" set:html={icons[link.icon]} />
+            </span>
+            <span class="bio-link-text">
+              <strong>{link.label}</strong>
+              <small>{link.detail}</small>
+            </span>
+            <span class="bio-link-arrow" aria-hidden="true">→</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <section class="bio-section services-section" id="atendimentos">
+      <p class="eyebrow">Como posso ajudar</p>
+      <h2>Nutrição para <span class="highlight">a sua rotina</span></h2>
+      <div class="service-list">
+        {
+          specialties.map((specialty) => (
+            <article class="service-card">
+              <div class="service-card-body">
+                <h3>
+                  {specialty.title} <span class="highlight">{specialty.titleHighlight}</span>
+                </h3>
+                <p>{specialty.text}</p>
+                <a
+                  class="service-card-link"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${specialty.cta}: ${specialty.title} ${specialty.titleHighlight}`}
+                >
+                  {specialty.cta}
+                </a>
+              </div>
+              <div class="service-card-icon" aria-hidden="true">
+                <img src={asset(specialty.icon)} alt="" width="44" height="44" loading="lazy" />
+                <span class="service-number">{specialty.number}</span>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="about-section" id="sobre">
+      <svg class="leaf leaf-c" aria-hidden="true"><use href="#leaf"></use></svg>
+      <p class="eyebrow eyebrow-light">{site.about.eyebrow}</p>
+      <h2>
+        {site.about.title.replace(site.about.titleHighlight, "")}<span class="highlight"
+          >{site.about.titleHighlight}</span
+        >
+      </h2>
+      {site.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <a class="button button-light" href={whatsappUrl} target="_blank" rel="noreferrer"
+        >Conversar com a {site.shortName} <span aria-hidden="true">↗</span></a
+      >
+    </section>
+
+    <section class="bio-section locations-section" id="local">
+      <p class="eyebrow">Onde me encontrar</p>
+      <h2>
+        Consultório no <span class="highlight">{site.neighborhood} de {site.city}</span>
+      </h2>
+      <article class="location-card">
+        <span class="kicker">{location.type}</span>
+        <p>
+          <strong>{location.address}</strong>
+          <small>{location.district}</small>
+          {location.note && <small>{location.note}</small>}
+        </p>
+        <ul class="location-hours">
+          {
+            site.hours.map((h) => (
+              <li>
+                <strong>{h.days}</strong>
+                <span>{h.time}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="map-frame">
+          <iframe
+            src={site.mapsEmbedUrl}
+            title={`Mapa do consultório da nutricionista ${site.name} em ${site.city}`}
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <a class="text-link" href={site.mapsUrl} target="_blank" rel="noreferrer"
+          >Abrir localização no Google <span aria-hidden="true">↗</span></a
+        >
+      </article>
+    </section>
+
+    <section class="bio-section faq-section" id="duvidas">
+      <p class="eyebrow">Dúvidas frequentes</p>
+      <h2>Antes de <span class="highlight">agendar</span></h2>
+      <div class="faq-list">
+        {
+          faqs.map(([question, answer]) => (
+            <details>
+              <summary>
+                {question}
+                <span aria-hidden="true" />
+              </summary>
+              <div class="faq-answer">
+                <p>{answer}</p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="contact-section" id="contato">
+      <h2>Vamos <span class="highlight">conversar?</span></h2>
+      <p>Chame no WhatsApp e escolha o melhor horário para a sua consulta.</p>
+      <a class="button" href={whatsappUrl} target="_blank" rel="noreferrer"
+        >Agendar minha consulta <span aria-hidden="true">↗</span></a
+      >
+    </section>
+
+    <footer class="site-footer">
+      <div class="social-links" aria-label="Perfis online">
+        <a href={site.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.instagram} />
+        </a>
+        <a href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp">
+          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.whatsapp} />
+        </a>
+        {
+          site.facebook && (
+            <a href={site.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.facebook} />
+            </a>
+          )
+        }
+        <a href={site.googleProfile} target="_blank" rel="noreferrer" aria-label="Perfil no Google" title="Google">
+          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.pin} />
+        </a>
+      </div>
+      <p class="footer-copy">
+        &#169; {new Date().getFullYear()}
+        {[site.name, site.role, site.crn].filter(Boolean).join(" · ")}
+      </p>
+      <p class="footer-credit">
+        Desenvolvido por
+        <a href="https://jeankist.com" target="_blank" rel="noreferrer">Jean Kist</a>
+      </p>
+    </footer>
+  </main>
+
+  <a
+    class="floating-whatsapp"
+    href={whatsappUrl}
+    target="_blank"
+    rel="noreferrer"
+    aria-label={`Conversar com a ${site.shortName} pelo WhatsApp`}
+  >
+    <img src={asset(site.assets.whatsapp)} alt="WhatsApp" width="56" height="56" />
+  </a>
+</BaseLayout>
+
+<script>
+  // Botão flutuante do WhatsApp: só aparece depois que os botões do topo saem da tela.
+  const floating = document.querySelector<HTMLElement>(".floating-whatsapp");
+  const topLinks = document.querySelector<HTMLElement>(".bio-links");
+  if (floating && topLinks && "IntersectionObserver" in window) {
+    floating.classList.add("is-hidden");
+    new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        floating.classList.toggle("is-hidden", entry.isIntersecting);
+      });
+    }).observe(topLinks);
+  }
+
+  // FAQ com abertura e fechamento animados (mesmo comportamento do template dos sites).
+  const faqItems = document.querySelectorAll<HTMLDetailsElement>(".faq-list details");
+  const faqTimeouts = new WeakMap<HTMLDetailsElement, number>();
+  const FAQ_DURATION = 430;
+
+  const clearFaqTimeout = (details: HTMLDetailsElement) => {
+    const timeout = faqTimeouts.get(details);
+    if (timeout !== undefined) window.clearTimeout(timeout);
+  };
+
+  const finishOpenFaq = (details: HTMLDetailsElement, answer: HTMLElement) => {
+    clearFaqTimeout(details);
+    faqTimeouts.set(
+      details,
+      window.setTimeout(() => {
+        if (details.open && !details.classList.contains("is-closing")) {
+          answer.style.height = "auto";
+        }
+      }, FAQ_DURATION),
+    );
+  };
+
+  const animatedCloseFaq = (details: HTMLDetailsElement) => {
+    const answer = details.querySelector<HTMLElement>(".faq-answer");
+    if (!details.open || !answer || details.classList.contains("is-closing")) return;
+    details.classList.add("is-closing");
+    answer.style.height = `${answer.offsetHeight}px`;
+    answer.style.opacity = "1";
+    void answer.offsetHeight;
+    answer.style.height = "0px";
+    answer.style.opacity = "0";
+    clearFaqTimeout(details);
+    faqTimeouts.set(
+      details,
+      window.setTimeout(() => {
+        details.removeAttribute("open");
+        details.classList.remove("is-closing");
+        answer.style.height = "";
+        answer.style.opacity = "";
+      }, FAQ_DURATION),
+    );
+  };
+
+  const animatedOpenFaq = (details: HTMLDetailsElement) => {
+    const answer = details.querySelector<HTMLElement>(".faq-answer");
+    if (!answer || details.open) return;
+    details.classList.remove("is-closing");
+    details.setAttribute("open", "");
+    answer.style.height = "0px";
+    answer.style.opacity = "0";
+    void answer.offsetHeight;
+    answer.style.height = `${answer.scrollHeight}px`;
+    answer.style.opacity = "1";
+    finishOpenFaq(details, answer);
+  };
+
+  faqItems.forEach((details) => {
+    const summary = details.querySelector("summary");
+    if (!summary) return;
+    summary.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (details.classList.contains("is-closing")) {
+        clearFaqTimeout(details);
+        details.classList.remove("is-closing");
+        const answer = details.querySelector<HTMLElement>(".faq-answer");
+        if (answer) {
+          answer.style.height = `${answer.scrollHeight}px`;
+          answer.style.opacity = "1";
+          finishOpenFaq(details, answer);
+        }
+        return;
+      }
+      if (details.open) {
+        animatedCloseFaq(details);
+      } else {
+        faqItems.forEach((other) => {
+          if (other !== details && other.open) animatedCloseFaq(other);
+        });
+        animatedOpenFaq(details);
+      }
+    });
+  });
+</script>
