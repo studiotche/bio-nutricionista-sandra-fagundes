@@ -11,8 +11,6 @@ const googleProfile =
 
 export const site = {
   name: "Sandra Fagundes",
-  // O nome aparece em duas linhas no topo da página.
-  nameLines: ["Sandra", "Fagundes"],
   shortName: "Nutri Sandra",
   role: "Nutricionista",
   fullRole: "Nutricionista clínica",
@@ -30,7 +28,6 @@ export const site = {
   // TODO: confirmar um e-mail de contato com a profissional (fica de fora enquanto vazio).
   email: "",
   instagram: "https://www.instagram.com/nutrisandrarfagundes/",
-  instagramHandle: "@nutrisandrarfagundes",
   // TODO: confirmar se a página do Facebook segue ativa (o botão some se ficar vazio).
   facebook: "https://www.facebook.com/sandrafagundesnutri/",
   doctoralia: "",
@@ -80,13 +77,12 @@ export const site = {
   },
   // Texto alternativo da foto do topo.
   alts: {
-    hero: "Nutricionista Sandra Fagundes sorrindo",
+    hero: "Nutricionista Sandra Fagundes, de jaleco branco, no consultório",
   },
   assets: {
-    // Foto do topo (retrato, 960×1200, em .webp). Enquanto vazio, a página mostra o monograma "SF".
-    // Para trocar: salve a foto em public/assets/images/hero-sandra-fagundes.webp e preencha
-    // hero: "/assets/images/hero-sandra-fagundes.webp".
-    hero: "",
+    // Foto do topo (cabeça e ombros, 960×845, em .webp), enviada pelo estúdio.
+    // Se ficar vazio, a página mostra o monograma "SF" no lugar.
+    hero: "/assets/images/hero-sandra-fagundes.webp",
     favicon: "/assets/images/favicon-sandra-fagundes.webp",
     whatsapp: "/assets/images/whatsapp.webp",
   },
@@ -95,44 +91,18 @@ export const site = {
 export const whatsappUrl = `https://wa.me/${site.phoneLink}?text=${encodeURIComponent("Olá, Sandra! Gostaria de mais informações para agendar uma consulta.")}`;
 
 // Botões principais da bio, na ordem em que aparecem. Links com `href` vazio ficam de fora.
+// `tone` é a cor do botão: terracota (ação principal), oliva ou areia.
 export const links: {
   icon: "whatsapp" | "pin" | "instagram" | "google" | "facebook";
   label: string;
-  detail: string;
   href: string;
-  primary?: boolean;
+  tone: "terracotta" | "olive" | "sand";
 }[] = [
-  {
-    icon: "whatsapp",
-    label: "Agendar consulta",
-    detail: `WhatsApp ${site.phoneDisplay}`,
-    href: whatsappUrl,
-    primary: true,
-  },
-  {
-    icon: "pin",
-    label: "Como chegar",
-    detail: `${site.neighborhood} de ${site.city} · Abrir rota`,
-    href: site.directionsUrl,
-  },
-  {
-    icon: "instagram",
-    label: "Instagram",
-    detail: site.instagramHandle,
-    href: site.instagram,
-  },
-  {
-    icon: "google",
-    label: "Avaliações no Google",
-    detail: `Nota ${site.googleRating.score} dos pacientes`,
-    href: site.googleProfile,
-  },
-  {
-    icon: "facebook",
-    label: "Facebook",
-    detail: "Sandra Fagundes · Nutrição Clínica",
-    href: site.facebook,
-  },
+  { icon: "whatsapp", label: "Agendar consulta", href: whatsappUrl, tone: "terracotta" },
+  { icon: "pin", label: "Como chegar", href: site.directionsUrl, tone: "olive" },
+  { icon: "instagram", label: "Instagram", href: site.instagram, tone: "sand" },
+  { icon: "google", label: "Avaliações no Google", href: site.googleProfile, tone: "sand" },
+  { icon: "facebook", label: "Facebook", href: site.facebook, tone: "sand" },
 ];
 
 // TODO: conferir as áreas de atuação com a profissional (texto base de nutrição clínica).
@@ -167,7 +137,7 @@ export const locations = [
   {
     city: "Gravataí",
     address: "R. Pref. Ary Tubbs, 665 · Sala 502",
-    district: "5º andar · Centro · Gravataí/RS · CEP 94010-180",
+    district: "5º andar · Centro · Gravataí/RS · CEP\u00a094010\u2011180",
     note: "Entrada acessível para pessoas em cadeira de rodas",
     type: "Presencial · Hora marcada",
   },
